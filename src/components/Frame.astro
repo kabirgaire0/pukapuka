@@ -1,0 +1,32 @@
+---
+// What every page has around its place: the head, the way to the other places and to the other language, and the notes.
+import { coming, todayInJapan } from "../lib/coming.ts";
+import "../styles/main.css";
+import Head from "./Head.astro";
+import { LANGS, words, type Lang } from "../lib/words.ts";
+import { loaded } from "../lib/load.ts";
+import { FULL, NAME } from "../lib/name.ts";
+
+/** `place` marks the menu; `path` comes after the language: "" or "prices/". `title` "" is the site's own name.
+    `main`: another path, when the same content stands there too and search engines should take that one.
+    The notes behind an "i" go into the slot "info"; a button with data-info opens them. */
+interface Props { lang: Lang; place: "home" | "prices" | "tools" | "reports" | "about"; path: string; title: string; description: string; main?: string }
+const { lang, place, path, title, description, main = path } = Astro.props;
+const { t, day } = words(lang), next = coming(loaded().site.next), today = t("New prices today", "きょう更新予定");
+const PLACES = [["home", "", t("This month", "今月")], ["prices", "prices/", t("Prices", "値段")], ["tools", "tools/", t("Tools", "試算")], ["reports", "reports/", t("Reports", "レポート")], ["about", "about/", t("About", "このサイト")]] as const;
+---
+<!doctype html>
+<html lang={lang}>
+  <head><Head lang={lang} title={title ? `${title} | ${NAME[lang]}` : FULL[lang]} shared={title || FULL[lang]} description={description} path={main} /></head>
+  <body>
+    <header>
+      <a class="mark" href={`/${lang}/`}>{NAME[lang]}</a>
+      <nav aria-label={t("Places", "メニュー")}>{PLACES.map(([id, to, name]) => <a href={`/${lang}/${to}`} aria-current={id === place ? "page" : undefined}>{name}</a>)}</nav>
+      <p id="next" data-until={next?.date} data-today={next && today}>{next && (next.date === todayInJapan() ? today : t(`New prices on ${day(next.date, true)}`, `次の更新は${day(next.date, true)}`))}</p>
+      <div id="lang" role="group" aria-label="言語 / Language">{LANGS.map((to) => <a href={`/${to}/${path}`} lang={to} hreflang={to} aria-label={to === "ja" ? "日本語" : "English"} aria-current={to === lang ? "true" : undefined}>{to === "ja" ? "JP" : "EN"}</a>)}</div>
+    </header>
+    <main id="main" data-place={place}><slot /></main>
+    <dialog id="info"><div><slot name="info" /></div><button class="go">{t("Close", "閉じる")}</button></dialog>
+    <script>import "../scripts/shell.ts";</script>
+  </body>
+</html>

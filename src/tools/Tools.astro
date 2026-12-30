@@ -1,0 +1,16 @@
+---
+// The choice of tools, each with its answer for the starting values.
+import "./tools.css";
+import Draw from "../components/Draw.astro";
+import Frame from "../components/Frame.astro";
+import { words, type Lang } from "../lib/words.ts";
+import { readFigures } from "./figures.ts";
+import { cards } from "./cards.ts";
+import { TOOLS } from "./list.ts";
+interface Props { lang: Lang }
+const { lang } = Astro.props, { t } = words(lang), pay = TOOLS.includes("takehome");
+---
+<Frame lang={lang} place="tools" path="tools/" title={t("Work out your own numbers", "自分の数字で試算")} description={t(`Your own inflation, what your savings will buy, saving every month, ${pay ? "a loan when the rate moves, and what is left of your pay" : "and a loan when the rate moves"}. Calculations, not advice.`, `わたしの物価、貯金で買えるもの、毎月の積立、住宅ローンと金利${pay ? "、手取り" : ""}。${TOOLS.length}つの試算です。投資などの助言ではありません。`)}>
+  <h1 class="t-hidden">{t("Tools", "試算")}</h1>
+  <Draw of={cards(lang, readFigures())} />
+</Frame>

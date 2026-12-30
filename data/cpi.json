@@ -1,0 +1,102 @@
+{
+  "contract": 1,
+  "base": "2025 = 100",
+  "all": "jp.cpi.all",
+  "groups": [
+    {
+      "id": "food",
+      "name": {
+        "en": "Food",
+        "ja": "食料"
+      },
+      "weight": 2754,
+      "series": "jp.cpi.food"
+    },
+    {
+      "id": "housing",
+      "name": {
+        "en": "Housing",
+        "ja": "住居"
+      },
+      "weight": 2182,
+      "series": "jp.cpi.housing"
+    },
+    {
+      "id": "utilities",
+      "name": {
+        "en": "Electricity, gas and water",
+        "ja": "光熱・水道"
+      },
+      "weight": 698,
+      "series": "jp.cpi.utilities"
+    },
+    {
+      "id": "furniture",
+      "name": {
+        "en": "Furniture and household goods",
+        "ja": "家具・家事用品"
+      },
+      "weight": 372,
+      "series": "jp.cpi.furniture"
+    },
+    {
+      "id": "clothes",
+      "name": {
+        "en": "Clothes and shoes",
+        "ja": "被服及び履物"
+      },
+      "weight": 299,
+      "series": "jp.cpi.clothes"
+    },
+    {
+      "id": "health",
+      "name": {
+        "en": "Health",
+        "ja": "保健医療"
+      },
+      "weight": 466,
+      "series": "jp.cpi.health"
+    },
+    {
+      "id": "transport",
+      "name": {
+        "en": "Transport and phone",
+        "ja": "交通・通信"
+      },
+      "weight": 1444,
+      "series": "jp.cpi.transport"
+    },
+    {
+      "id": "education",
+      "name": {
+        "en": "Education",
+        "ja": "教育"
+      },
+      "weight": 311,
+      "series": "jp.cpi.education"
+    },
+    {
+      "id": "leisure",
+      "name": {
+        "en": "Leisure and culture",
+        "ja": "教養娯楽"
+      },
+      "weight": 906,
+      "series": "jp.cpi.leisure"
+    },
+    {
+      "id": "other",
+      "name": {
+        "en": "Other",
+        "ja": "諸雑費"
+      },
+      "weight": 570,
+      "series": "jp.cpi.other"
+    }
+  ],
+  "paid": {
+    "all": "jp.cpi.paid",
+    "housing": "jp.cpi.housing-paid",
+    "housing_weight": 548
+  }
+}

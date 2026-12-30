@@ -1,0 +1,7 @@
+---
+// Writes the values of lib/nodes.ts as HTML. Astro escapes every text and attribute.
+import { flat, type Child } from "../lib/nodes.ts";
+interface Props { of: Child }
+const { of } = Astro.props;
+---
+{(function draw(child: Child): any { return flat(child).map((part) => { if (typeof part === "string") return part; const Tag = part.tag as any; return <Tag {...part.attrs}>{draw(part.kids)}</Tag>; }); })(of)}

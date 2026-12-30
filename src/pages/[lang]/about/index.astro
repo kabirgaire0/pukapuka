@@ -1,0 +1,7 @@
+---
+import { inBoth } from "../../../lib/paths.ts";
+import About from "../../../about/About.astro";
+export const getStaticPaths = inBoth;
+const { lang } = Astro.props;
+---
+<About lang={lang} />

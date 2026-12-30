@@ -1,0 +1,34 @@
+---
+// What the site rests on: three pictures as in the prototype, then the method in short and the sources, folded.
+import "./about.css";
+import Draw from "../components/Draw.astro";
+import Frame from "../components/Frame.astro";
+import { pic } from "../lib/art.ts";
+import { loaded } from "../lib/load.ts";
+import { words, type Lang } from "../lib/words.ts";
+import { readFigures } from "../tools/figures.ts";
+import { OFFICES, YEAR } from "../tools/takehome-rules.ts";
+import { ABOUT, fillIn, SOURCES_JA, TAKEHOME } from "./about.ts";
+import { readRegistry } from "./data.ts";
+import { said } from "../lib/unread.ts";
+interface Props { lang: Lang }
+const { lang } = Astro.props, text = ABOUT[lang], { ph, monthName, t } = words(lang), { months, things } = loaded().site;
+const facts = { things: String(Object.keys(things).length), first: monthName(months[0]!), last: monthName(months.at(-1)!), year: String(readFigures().spending.year) };
+const ART = [["red", ["eggs", "milk", "rice"]], ["violet", ["yen"]], ["yellow", ["piggy"]]] as const;
+const sources = [...Map.groupBy(readRegistry(), ({ source }) => source)].map(([source, rows]) => ({
+  name: lang === "ja" ? SOURCES_JA[source] ?? source : source, href: rows[0]!.source_url, count: rows.length,
+  newest: monthName(rows.map(({ last_period }) => last_period).sort().at(-1)!), credits: [...new Set(rows.map(({ credit }) => credit))],
+}));
+const foreign = (credit: string) => { const of = /[぀-ヿ一-鿿]/.test(credit) ? "ja" : "en"; return of === lang ? undefined : of; };
+---
+<Frame lang={lang} place="about" path="about/" title={text.title} description={text.description}>
+  <h1 class="a-hidden">{text.title}</h1>
+  <section class="how">{ART.map(([colour, pictures], i) => <div class={colour}><div class="art"><Draw of={pictures.map((name) => pic(name))} /></div><b><Draw of={ph(text.three[i]!)} /></b></div>)}</section>
+  <div class="a-list">
+    {text.sections.map(({ id, heading, paragraphs }) => <details id={id}><summary>{heading}</summary><div class="a-text">{paragraphs.map((paragraph) => <p>{fillIn(said(paragraph, lang), facts)}</p>)}</div></details>)}
+    <details id="sources"><summary>{text.sources}</summary><div class="a-text">{sources.map(({ name, href, count, newest, credits }) => (
+      <div class="a-source"><a href={href}>{name}</a><span>{text.names.series}: {count}</span><span>{text.names.newest}: {newest}</span>{credits.map((credit) => <small lang={foreign(credit)}>{credit}</small>)}</div>
+    ))}{TAKEHOME && OFFICES.map((office) => <div class="a-source"><a href={office.page}>{office[lang]}</a><span>{t(`Rules for “My pay”, ${YEAR}`, `「手取り」の決まり（${YEAR}年）`)}</span></div>)}</div></details>
+  </div>
+  <div class="src"><a class="go" href={`/${lang}/about/how-built/`}>{text.built}</a></div>
+</Frame>

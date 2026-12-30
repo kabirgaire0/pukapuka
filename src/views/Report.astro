@@ -1,0 +1,17 @@
+---
+import type { Lang } from "../lib/words.ts";
+import Draw from "../components/Draw.astro";
+import Frame from "../components/Frame.astro";
+import { book } from "../lib/book.ts";
+import { loaded } from "../lib/load.ts";
+import { notes, report } from "./report.ts";
+/** `newest`: under the address that always shows the latest one. */
+interface Props { lang: Lang; month: string; newest?: boolean }
+const { lang, month, newest = false } = Astro.props;
+const { site, index } = loaded(), b = book(site, lang), { title, said, content } = report(b, index, site.months.indexOf(month)), own = `reports/${month}/`;
+---
+<Frame lang={lang} place="reports" path={newest ? "reports/" : own} main={own} title={title} description={said}>
+  <Draw of={content} />
+  <Draw slot="info" of={notes(b)} />
+</Frame>
+<script>import "../scripts/report.ts";</script>

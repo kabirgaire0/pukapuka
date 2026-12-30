@@ -1,0 +1,23 @@
+# Once a day, some eight hours after the second daily run: is all well? If not, the job fails, and GitHub sends its mail; it stops nothing.
+name: watch
+on:
+  schedule:
+    - cron: "47 11 * * *"   # 20:47 in Japan; if both of a day's runs were missed, the last good one is then 32 hours old
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: watch
+  cancel-in-progress: false
+jobs:
+  runs:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node scripts/watch.ts runs

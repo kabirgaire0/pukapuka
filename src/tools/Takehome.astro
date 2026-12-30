@@ -1,0 +1,19 @@
+---
+// "What is left of my pay", with the result of its starting values in the HTML.
+import "./tools.css";
+import "./takehome.css";
+import Draw from "../components/Draw.astro";
+import Frame from "../components/Frame.astro";
+import { todayInJapan } from "../lib/coming.ts";
+import { h } from "../lib/nodes.ts";
+import { words, type Lang } from "../lib/words.ts";
+import { plain } from "./say.ts";
+import { notes, startHeadline, takehomePage, tile } from "./takehome.ts";
+interface Props { lang: Lang }
+const { lang } = Astro.props, { t } = words(lang);
+---
+<Frame lang={lang} place="tools" path="tools/takehome/" title={tile(lang).title} description={`${t("An example: ", "例：")}${plain(startHeadline(lang))}${t(" Try it with your own numbers.", "ご自分の数字でも試せます。")}`}>
+  <div class="t-tool" data-tool="takehome"><Draw of={takehomePage(lang, todayInJapan())} /></div>
+  <Fragment slot="info"><div id="t-why"></div><Draw of={notes(lang).map((text) => h("p", {}, text))} /></Fragment>
+</Frame>
+<script>import "../tools/takehome-live.ts";</script>

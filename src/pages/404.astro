@@ -1,0 +1,25 @@
+---
+// What stands at an address that is not there: the host sends dist/404.html for it, whatever the address was, so every
+// path here starts at the root. No script; search engines are asked to leave it out.
+import "../styles/main.css";
+import Draw from "../components/Draw.astro";
+import Head from "../components/Head.astro";
+import { pic, trolley } from "../lib/art.ts";
+import { NAME } from "../lib/name.ts";
+import { h, parse } from "../lib/nodes.ts";
+const scene = [
+  h("svg", { class: "swell", viewBox: "0 0 1200 20", preserveAspectRatio: "none", "aria-hidden": "true" }, parse(`<path d="M0 20V8q25-12 50 0t50 0${" 50 0".repeat(22)}V20z" fill="#5DB4F5"/>`)),
+  h("div", { class: "deep", "aria-hidden": "true" }, h("div", { class: "wreck" }, trolley()), pic("tomatoes"), pic("potatoes")),
+];
+---
+<!doctype html>
+<html lang="en">
+  <head><Head lang="en" title={`404 | ${NAME.en}`} shared={NAME.en} description="This page has sunk." path="" langs={["en"]} hidden /></head>
+  <body class="sunken">
+    <main>
+      <h1><span lang="ja">このページは、<wbr />沈んでしまいました。</span><span>This page has sunk.</span></h1>
+      <p><a class="go" href="/ja/" hreflang="ja" lang="ja">はじめのページへ</a> <a class="go" href="/en/" hreflang="en">To the first page</a></p>
+    </main>
+    <Draw of={scene} />
+  </body>
+</html>

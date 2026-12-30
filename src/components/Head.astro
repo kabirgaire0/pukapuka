@@ -1,0 +1,35 @@
+---
+// The head of every page, with what a shared link shows and what search engines ask for.
+import { FULL, NAME } from "../lib/name.ts";
+import { LANGS, type Lang } from "../lib/words.ts";
+/** `path` comes after the language. `shared` is the title beside a shared link. `hidden`: never for search engines. */
+interface Props { lang: Lang; title: string; shared: string; description: string; path: string; langs?: readonly Lang[]; hidden?: boolean }
+const { lang, title, shared, description, path, langs = LANGS, hidden = false } = Astro.props, site = hidden ? undefined : Astro.site;
+const LOCALE: Record<Lang, string> = { en: "en_GB", ja: "ja_JP" };
+const ALT: Record<Lang, string> = { en: `${FULL.en}. Things to buy float over and under a line of water.`, ja: `${FULL.ja}。水面の上と下に、買い物の品が浮かんでいます。` };
+// These tags take only full addresses. Without one, set in src/lib/site.ts, they are left out.
+const full = (to: string) => new URL(to, site).href;
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+{lang === "ja" && <link rel="preload" href="/fonts/site-ja.woff2" as="font" type="font/woff2" crossorigin />}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+{!site && <meta name="robots" content="noindex, nofollow" />}
+<meta name="description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={NAME[lang]} />
+<meta property="og:locale" content={LOCALE[lang]} />
+<meta property="og:title" content={shared} />
+<meta property="og:description" content={description} />
+<meta name="twitter:card" content="summary_large_image" />
+{site && (
+  <link rel="canonical" href={full(`/${lang}/${path}`)} />
+  <meta property="og:url" content={full(`/${lang}/${path}`)} />
+  <meta property="og:image" content={full(`/share-${lang}.png`)} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ALT[lang]} />
+)}
+{site && langs.length > 1 && langs.map((to) => <link rel="alternate" hreflang={to} href={full(`/${to}/${path}`)} />)}

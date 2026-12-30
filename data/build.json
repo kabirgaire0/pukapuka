@@ -1,0 +1,12 @@
+{
+  "contract": 1,
+  "data_changed_at": "2026-12-30T14:11:01Z",
+  "changed": ["us.bls.ap.rice", "jp.rps.tokyo.rice", "us.bls.ap.spaghetti", "jp.rps.tokyo.spaghetti", "us.bls.ap.flour", "jp.rps.tokyo.flour", "us.bls.ap.butter", "jp.rps.tokyo.butter", "us.bls.ap.cheese", "jp.rps.tokyo.cheese", "us.bls.ap.sugar", "jp.rps.tokyo.sugar", "us.bls.ap.chicken", "jp.rps.tokyo.chicken", "us.bls.ap.beef", "jp.rps.tokyo.beef", "us.bls.ap.bacon", "jp.rps.tokyo.bacon", "us.bls.ap.bananas", "jp.rps.tokyo.bananas", "us.bls.ap.potatoes", "jp.rps.tokyo.potatoes", "us.bls.ap.tomatoes", "jp.rps.tokyo.tomatoes", "us.bls.ap.coffee", "jp.rps.tokyo.coffee", "us.bls.ap.chips", "jp.rps.tokyo.chips", "us.bls.ap.beer", "jp.rps.tokyo.beer", "us.bls.ap.electricity", "jp.rps.tokyo.electricity", "us.bls.ap.gas", "jp.rps.tokyo.gas", "jp.boj.deposit", "jp.boj.deposit-1year", "jp.boj.loans-long", "jp.cpi.all", "jp.cpi.food", "jp.cpi.housing", "jp.cpi.utilities", "jp.cpi.furniture", "jp.cpi.clothes", "jp.cpi.health", "jp.cpi.transport", "jp.cpi.education", "jp.cpi.leisure", "jp.cpi.other", "jp.cpi.paid", "jp.cpi.housing-paid"],
+  "revised": [],
+  "checks": {
+    "schema": "pass",
+    "range": "pass",
+    "no_month_lost": "pass"
+  },
+  "no_answer": []
+}

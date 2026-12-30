@@ -1,0 +1,37 @@
+---
+// "How this was built": for a reader who wants to know how the site is made, and what went wrong on the way.
+import { readFileSync } from "node:fs";
+import "./about.css";
+import Frame from "../components/Frame.astro";
+import { readSeries } from "../lib/load.ts";
+import { tenth, words, type Lang } from "../lib/words.ts";
+import { fillIn } from "./about.ts";
+import { AUTHOR } from "./author.ts";
+import { readRegistry } from "./data.ts";
+import { HOW_BUILT, LEAD, shown, SIZES } from "./how-built.ts";
+interface Props { lang: Lang }
+const { lang } = Astro.props, { t, monthName } = words(lang), parts = shown(HOW_BUILT[lang]);
+const rows = readRegistry(), eggs = readSeries("jp.rps.tokyo.eggs"), [month, now] = eggs.findLast(([, price]) => price !== null)!;
+const year = eggs.filter(([m, price]) => m.startsWith("2019-") && price !== null).map(([, price]) => price!), mean = year.reduce((a, b) => a + b, 0) / year.length;
+const facts = {
+  month: monthName(month), eggs: String(now), change: tenth((now! / mean - 1) * 100), limit: String(rows.find(({ id }) => id === "jp.rps.tokyo.eggs")!.max_step),
+  series: String(rows.filter(({ kind }) => kind === "published").length), reader: String(readFileSync("pipeline/xlsx.ts", "utf8").trimEnd().split("\n").length), weight: String(SIZES.weight), requests: String(SIZES.requests),
+};
+const fill = (text: string) => fillIn(text, facts), title = t("How this was built", "このサイトのつくり方");
+/** The author's values stand in the reader's own font: ours is cut to the characters of our words. */
+const own: Record<string, string> = { name: AUTHOR.name[lang], contact: AUTHOR.contact, job: AUTHOR.job[lang] };
+const pieces = (text: string) => text.split(/\{(name|contact|job)\}/).map((piece, i) => (i % 2 ? { value: own[piece]! } : { text: fill(piece) }));
+const LOOK = { author: "a-plain", mistakes: "violet", path: "a-white", decisions: "green", numbers: "yellow", who: "a-plain" };
+---
+<Frame lang={lang} place="about" path="about/how-built/" title={title} description={t("What a site can say without meaning to, how one price travels from an official file to the chart, and what four decisions cost.", "つもりのなかったことを伝えていた話、一つの値段が統計からグラフに届くまで、そして四つの判断の代償。")}>
+  <div class="a-head"><h1>{title}</h1>{LEAD[lang].map((line) => <p>{line}</p>)}</div>
+  {parts.map(({ id, heading, intro, blocks }) => { const List = id === "path" ? "ol" : "div"; return (
+    <section class={`a-part ${LOOK[id]}`} id={id}>
+      {heading && <h2>{heading}</h2>}
+      {intro && <p class="a-intro">{fill(intro)}</p>}
+      <List class={`a-grid a-${id}`}>{blocks.map(({ lead, text, figure, cost, href }) => { const Item = id === "path" ? "li" : "div"; return (
+        <Item>{figure && <strong>{fill(figure)}</strong>}{lead && <h3>{lead}</h3>}<p>{href ? <a href={href}>{text}</a> : pieces(text).map((one) => (one.value === undefined ? one.text : one.value.startsWith("https://") ? <a class="own" href={one.value}>{one.value.slice(8)}</a> : <span class="own">{one.value}</span>))}</p>{cost && <p class="a-cost"><b>{t("The price", "代償")}</b> {fill(cost)}</p>}</Item>
+      ); })}</List>
+    </section>
+  ); })}
+</Frame>

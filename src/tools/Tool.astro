@@ -1,0 +1,20 @@
+---
+// One tool, with the result of its starting values in the HTML. The visitor's own numbers are the business of live.ts.
+import "./tools.css";
+import Draw from "../components/Draw.astro";
+import Frame from "../components/Frame.astro";
+import { words, type Lang } from "../lib/words.ts";
+import { readFigures } from "./figures.ts";
+import { figuresFor, notesOf, startResult, toolPage } from "./page.ts";
+import { plain } from "./say.ts";
+import { tiles, WORDS, type OwnId } from "./tools.ts";
+interface Props { lang: Lang; tool: OwnId }
+const { lang, tool } = Astro.props;
+const { t } = words(lang), figures = readFigures(), { title } = tiles(lang, figures).find(({ id }) => id === tool)!;
+const example = t("An example: ", "例：") + plain(startResult(tool, lang, figures).headline);
+---
+<Frame lang={lang} place="tools" path={`tools/${tool}/`} title={title} description={`${example}${t(" Try it with your own numbers.", "ご自分の数字でも試せます。")}`}>
+  <div class="t-tool" data-tool={tool} data-figures={JSON.stringify(figuresFor(tool, figures))}><Draw of={toolPage(tool, lang, figures)} /></div>
+  <Fragment slot="info"><Draw of={notesOf(tool, lang, figures)} /></Fragment>
+</Frame>
+<script>import "../tools/live.ts";</script>

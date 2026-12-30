@@ -1,0 +1,51 @@
+# Once a week: are the figures still what the offices publish, do our links to other sites still lead
+# somewhere, and does a rate behind the take-home tool run out soon?
+# Apart from the daily run, so that a provider that is down for an hour holds up no deploy. A job that fails sends GitHub's mail.
+name: weekly
+on:
+  schedule:
+    - cron: "23 2 * * 3"   # Wednesday, 11:23 in Japan
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+jobs:
+  figures:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node scripts/second-look.ts
+  links:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/check-links.ts dist outside
+  rules:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node scripts/check-rules.ts

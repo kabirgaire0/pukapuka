@@ -1,0 +1,7 @@
+---
+import { inBoth } from "../../lib/paths.ts";
+import Home from "../../views/Home.astro";
+export const getStaticPaths = inBoth;
+const { lang } = Astro.props;
+---
+<Home lang={lang} />

@@ -1,0 +1,9 @@
+---
+// The newest report, under an address that stays.
+import { inBoth } from "../../../lib/paths.ts";
+import Report from "../../../views/Report.astro";
+import { loaded } from "../../../lib/load.ts";
+export const getStaticPaths = inBoth;
+const { lang } = Astro.props;
+---
+<Report lang={lang} month={loaded().site.months.at(-1)!} newest />

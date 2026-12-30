@@ -1,0 +1,14 @@
+---
+import Draw from "../components/Draw.astro";
+import Frame from "../components/Frame.astro";
+import { book } from "../lib/book.ts";
+import { loaded } from "../lib/load.ts";
+import { textOf } from "../lib/nodes.ts";
+import { headline, home } from "./home.ts";
+const { lang } = Astro.props;
+const b = book(loaded().site, lang);
+---
+<Frame lang={lang} place="home" path="" title="" description={`${b.whenLong(b.last)}${b.t(": ", "：")}${textOf(headline(b, 12))}`}>
+  <Draw of={home(b)} />
+</Frame>
+<script>import "../scripts/home.ts";</script>

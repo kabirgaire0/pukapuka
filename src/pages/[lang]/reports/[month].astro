@@ -1,0 +1,9 @@
+---
+import { inBoth } from "../../../lib/paths.ts";
+import Report from "../../../views/Report.astro";
+import { loaded } from "../../../lib/load.ts";
+import { FIRST_REPORT } from "../../../views/report.ts";
+export const getStaticPaths = () => inBoth().flatMap(({ params, props }) => loaded().site.months.filter((month) => month >= FIRST_REPORT).map((month) => ({ params: { ...params, month }, props: { ...props, month } })));
+const { lang, month } = Astro.props;
+---
+<Report lang={lang} month={month} />

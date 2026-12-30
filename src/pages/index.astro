@@ -1,0 +1,14 @@
+---
+// The root: sends a visitor on by the language chosen before or the browser's; without script, two links.
+import "../styles/main.css";
+import Head from "../components/Head.astro";
+import { FULL, NAME } from "../lib/name.ts";
+---
+<!doctype html>
+<html lang="en">
+  <head><Head lang="en" title={`${NAME.ja} / ${NAME.en}`} shared={FULL.en} description="Japan's prices, new every month. 毎月更新、日本の値段。" path="" langs={["en"]} /></head>
+  <body>
+    <main class="over"><p><a class="go" href="/ja/" hreflang="ja" lang="ja">日本語</a> <a class="go" href="/en/" hreflang="en">English</a></p></main>
+    <script>import "../scripts/root.ts";</script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+/* The picture that stands beside a shared link: 1200 x 630, and still to be read at a quarter of that. */
+@font-face { font-family: Archivo; font-weight: 100 900; font-stretch: 62% 125%; src: url("/public/fonts/archivo.woff2") format("woff2"); }
+@font-face { font-family: "Site JP"; font-weight: 900; src: url("/public/fonts/site-ja.woff2") format("woff2"); }
+body { position: relative; width: 1200px; height: 630px; margin: 0; overflow: hidden; background: #BDE5FF; color: #17104A; }
+svg { display: block; } body > svg { position: absolute; inset: 0; }
+h1 { position: absolute; left: 56px; top: 44px; margin: 0; font: 850 condensed 168px/1 Archivo, "Site JP"; letter-spacing: -.01em; }
+:lang(ja) h1 { font-size: 158px; letter-spacing: -.03em; font-feature-settings: "palt"; }
+h1 span { display: block; }
+h1 span + span { font-size: 54px; letter-spacing: 0; margin-top: 20px; }
+:lang(ja) h1 span + span { font-size: 62px; }

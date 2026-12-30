@@ -1,0 +1,8 @@
+---
+import { inBoth } from "../../../lib/paths.ts";
+import { TOOLS } from "../../../tools/list.ts";
+import Takehome from "../../../tools/Takehome.astro";
+export const getStaticPaths = () => (TOOLS.includes("takehome") ? inBoth() : []);
+const { lang } = Astro.props;
+---
+<Takehome lang={lang} />

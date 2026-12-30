@@ -1,0 +1,13 @@
+# scripts/scan-tree.ts reads this file too. It knows plain names, * and !, and stops at anything else.
+node_modules/
+/dist/
+.astro/
+.claude/
+.env*
+.dev.vars*
+.wrangler/
+.DS_Store
+*.xlsx
+!fixtures/xlsx/*.xlsx
+*.xls
+downloads/

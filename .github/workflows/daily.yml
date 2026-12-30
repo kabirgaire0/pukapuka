@@ -1,0 +1,151 @@
+# Twice a day: fetch the figures, commit them if one changed, then check and build the site.
+# Then send it out, if DEPLOY_TO at GitHub says so; without that setting nothing leaves (scripts/deploy-gate.ts).
+# scripts/check-workflows.ts says what this file may do.
+name: daily
+on:
+  schedule:
+    - cron: "17 21 * * *"   # 06:17 in Japan; never minute 0
+    - cron: "37 3 * * *"    # 12:37 in Japan: its prices and price index come out at 08:30, and are to appear the same day
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+permissions: {}
+concurrency:
+  group: daily-${{ github.event_name == 'pull_request' && github.ref || 'main' }}   # a pull request must not push a waiting daily run aside
+  cancel-in-progress: false
+jobs:
+  # May write to the repository, so it installs nothing and runs only our own code.
+  data:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15   # some two minutes in a week with new prices: about 59 requests, one a second
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.run.outputs.changed }}
+      sha: ${{ steps.push.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm test
+      - id: run
+        run: node pipeline/run.ts
+      - id: push
+        env:
+          CHANGED: ${{ steps.run.outputs.changed }}
+        run: |
+          if [ "$CHANGED" = "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data
+            git commit -m "data: $(date -u +%Y-%m-%d)"
+            git push
+          elif [ "$CHANGED" != "false" ]; then
+            echo "run.ts did not say whether the figures changed" >&2
+            exit 1
+          fi
+          sha=$(git rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+  build:
+    needs: data
+    if: always() && (needs.data.result == 'success' || needs.data.result == 'skipped')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      to: ${{ steps.gate.outputs.to }}
+      live: ${{ steps.gate.outputs.live }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.data.outputs.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0 # the whole history, for check-corrections
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node scripts/check-corrections.ts
+      - id: gate
+        env:
+          DEPLOY_TO: ${{ vars.DEPLOY_TO }}
+          SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
+        run: node scripts/deploy-gate.ts
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:site
+      - run: npm run typecheck
+      - run: npm run check
+      - if: steps.gate.outputs.to != ''
+        env:
+          DEPLOY_TO: ${{ steps.gate.outputs.to }}
+          SITE_ADDRESS: ${{ steps.gate.outputs.address }}
+        run: node scripts/check-release.ts
+      - run: npm run build
+        env:
+          SITE_ADDRESS: ${{ steps.gate.outputs.address }}
+      - run: node scripts/scan-tree.ts dist
+        env:
+          SITE_ADDRESS: ${{ steps.gate.outputs.address }}
+      - run: node scripts/check-links.ts dist
+        env:
+          SITE_ADDRESS: ${{ steps.gate.outputs.address }}
+      - run: npm run test:dist
+        env:
+          SITE_ADDRESS: ${{ steps.gate.outputs.address }}
+      - if: steps.gate.outputs.to != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+  # The only job that holds the token. It takes the build that passed, installs nothing and runs one program of ours.
+  deploy:
+    needs: build
+    if: "!cancelled() && needs.build.result == 'success' && needs.build.outputs.to != ''"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: site
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - run: node scripts/deploy.ts dist
+        env:
+          DEPLOY_TO: ${{ needs.build.outputs.to }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  # Does a visitor get what was built? Without the token.
+  live:
+    needs: [build, deploy]
+    if: "!cancelled() && needs.deploy.result == 'success'"
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - run: node scripts/check-live.ts dist
+        env:
+          DEPLOY_TO: ${{ needs.build.outputs.to }}
+          LIVE_ADDRESS: ${{ needs.build.outputs.live }}

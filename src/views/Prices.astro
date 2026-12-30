@@ -1,0 +1,15 @@
+---
+import Draw from "../components/Draw.astro";
+import Frame from "../components/Frame.astro";
+import { book } from "../lib/book.ts";
+import { loaded } from "../lib/load.ts";
+import { notes, prices } from "./prices.ts";
+const { lang } = Astro.props;
+const b = book(loaded().site, lang);
+---
+<Frame lang={lang} place="prices" path="prices/" title={b.t("Prices in Japan since 2019", "日本の値段、2019年から")}
+  description={b.t(`Rice, eggs, electricity and ${b.ids.length - 3} more things in Tokyo, month by month to ${b.whenLong(b.last)}. Add the US if you like.`, `お米、卵、電気など${b.ids.length}品の東京の値段を${b.whenLong(b.last)}まで月ごとに。アメリカの値段も重ねられます。`)}>
+  <Draw of={prices(b)} />
+  <Draw slot="info" of={notes(b, ["rice", "eggs", "butter"])} />
+</Frame>
+<script>import "../scripts/prices.ts";</script>

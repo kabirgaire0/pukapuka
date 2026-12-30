@@ -1,0 +1,23 @@
+/* About and "How this was built". Colours and type from the shell; everything of their own begins with a-. */
+.a-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.a-list{background:#fff;color:var(--ink)}.a-list details{border-top:3px solid var(--sky,#BDE5FF)}
+.a-list summary{font:850 condensed clamp(22px,2.200vw,31px)/1.150 var(--head);padding:17px 28px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px}.a-list summary::-webkit-details-marker{display:none}
+.a-list summary::after{content:"+";font-weight:700}.a-list [open]>summary::after{content:"−"}.a-list summary:hover{background:#EAF6FF}.a-list summary:focus-visible{outline-offset:-4px}
+.a-text{padding:0 28px 24px;max-width:46em;font:500 19px/1.550 var(--txt)}.a-text p{margin:0 0 .8em}
+.a-source{display:flex;flex-wrap:wrap;gap:2px 22px;padding:12px 0;border-top:1px solid #17104A33}.a-source a{flex:1 0 100%;color:inherit;font-weight:700}.a-source small{flex:1 0 100%;font-size:15px;line-height:1.450}
+
+.a-head{padding:10px 28px 24px}.a-head p{font:600 clamp(18px,1.500vw,21px)/1.450 var(--txt);margin-top:10px;max-width:50em}
+.own{font-family:var(--txt);overflow-wrap:anywhere}
+.a-part{padding:34px 28px 40px}.a-white{background:#fff;color:var(--ink)}.a-part h2{font-size:clamp(28px,3.300vw,48px);line-height:1.080;max-width:22em}
+.a-intro{font:600 clamp(19px,1.500vw,22px)/1.450 var(--txt);margin-top:12px;max-width:44em}
+.a-grid{display:grid;gap:30px 44px;margin:26px 0 0;padding:0;list-style:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+.a-grid h3{font:850 condensed clamp(23px,1.900vw,28px)/1.120 var(--head);margin-bottom:9px}.a-grid p{font:500 18px/1.550 var(--txt);max-width:40em}
+.a-path{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;counter-reset:step}.a-path li{counter-increment:step;border-top:9px solid var(--yellow);padding-top:12px}.a-path h3::before{content:counter(step) " "}
+.a-cost{margin-top:10px;padding-top:10px;border-top:2px solid #ffffff55}.a-cost b{font-weight:800;font-family:var(--head);margin-right:.3em}
+.a-numbers{grid-template-columns:repeat(3,minmax(0,1fr))}.a-numbers strong{display:block;font:850 condensed clamp(48px,6vw,92px)/1 var(--head);letter-spacing:-.03em;margin-bottom:8px}
+html[lang=ja] .a-part h2{font-size:clamp(24px,2.700vw,40px);line-height:1.250}html[lang=ja] .a-grid p{font-size:17px;line-height:1.750}html[lang=ja] .a-text{font-size:17px;line-height:1.800}html[lang=ja] :is(.a-intro,.a-head p){line-height:1.700}html[lang=ja] :is(.a-part h2,.a-grid h3,.a-text p,.a-grid p){word-break:auto-phrase}
+
+@media(max-width:820px){
+ .a-list summary,.a-text,.a-head,.a-part{padding-left:14px;padding-right:14px}.a-part{padding-top:26px;padding-bottom:30px}
+ .a-grid,.a-path,.a-numbers{grid-template-columns:1fr;gap:26px}
+}

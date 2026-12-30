@@ -1,0 +1,40 @@
+{
+  "contract": 1,
+  "year": 2025,
+  "source": "Statistics Bureau of Japan, Family Income and Expenditure Survey, 2025, summary, tables I-1-1 and II-1-2",
+  "source_url": "https://www.stat.go.jp/data/kakei/2025np/pdf/summary.pdf",
+  "read_on": "2026-12-30",
+  "credit": "出典：「家計調査」（総務省統計局）",
+  "two_or_more": {
+    "people": 2.87,
+    "total": 314001,
+    "groups": {
+      "food": 94895,
+      "housing": 18678,
+      "utilities": 24547,
+      "furniture": 13068,
+      "clothes": 10063,
+      "health": 15863,
+      "transport": 45730,
+      "education": 11939,
+      "leisure": 32125,
+      "other": 47093
+    }
+  },
+  "alone": {
+    "people": 1,
+    "total": 173042,
+    "groups": {
+      "food": 49321,
+      "housing": 21667,
+      "utilities": 13333,
+      "furniture": 6120,
+      "clothes": 4908,
+      "health": 8754,
+      "transport": 19334,
+      "education": 37,
+      "leisure": 21173,
+      "other": 28396
+    }
+  }
+}

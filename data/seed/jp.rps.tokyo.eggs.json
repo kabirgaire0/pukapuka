@@ -1,0 +1,173 @@
+{
+  "contract": 1,
+  "id": "jp.rps.tokyo.eggs",
+  "source_id": "00200571 / city table / item 1341 / area 13100",
+  "points": [
+    ["2019-01", 226],
+    ["2019-02", 221],
+    ["2019-03", 220],
+    ["2019-04", 224],
+    ["2019-05", 225],
+    ["2019-06", 224],
+    ["2019-07", 223],
+    ["2019-08", 221],
+    ["2019-09", 221],
+    ["2019-10", 222],
+    ["2019-11", 223],
+    ["2019-12", 222],
+    ["2020-01", 221],
+    ["2020-02", 222],
+    ["2020-03", 222],
+    ["2020-04", 222],
+    ["2020-05", 225],
+    ["2020-06", 225],
+    ["2020-07", 223],
+    ["2020-08", 222],
+    ["2020-09", 225],
+    ["2020-10", 224],
+    ["2020-11", 225]
+  ],
+  "files": [
+    {
+      "month": "2019-01",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031799676&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "a880d8c02aa69f86823b545f417013cb3f0c1b71cfab89de8e5ed2b07ccc48b6"
+    },
+    {
+      "month": "2019-02",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031809354&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "079a80af5370cb32a926169368e20c309df35662060be9c4d2b79df7d2f97743"
+    },
+    {
+      "month": "2019-03",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031820276&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "2b44c8beded45217588d6677c9426a1a483da32af980a4488e5b1ce3aead0134"
+    },
+    {
+      "month": "2019-04",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031828076&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "302ea9674c24971c7c8ed61f01d4c13af3a0a7149064cf6ab9975fc7154466c6"
+    },
+    {
+      "month": "2019-05",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031836005&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "a9e1c416f67304d8f09916cfaab52c8e358eb58904048b64e44601861c624731"
+    },
+    {
+      "month": "2019-06",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031844207&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "749e224b46a291f0be6195912b929b8ff045ce8de604ad4fd1e31ca0b5135085"
+    },
+    {
+      "month": "2019-07",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031854846&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "536ff9fe931c3a39da9d2e38e574d66f9a83eb5730b571e829406e4e252f8f05"
+    },
+    {
+      "month": "2019-08",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031862478&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "915f1ccf98e3185d970a68247ff3a1356ce4446fb20f24b094ef6e8e4c371cd8"
+    },
+    {
+      "month": "2019-09",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031872210&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "932b9eaffcaf54826f818319d07a844cae32a928edee4883376144236bdaed4d"
+    },
+    {
+      "month": "2019-10",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031881223&fileKind=0",
+      "listed": "2019-11-22",
+      "sha256": "f35993aeee3c2613605842710b90fee4e799d95dc379b17869e65932f63f0773"
+    },
+    {
+      "month": "2019-11",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031889950&fileKind=0",
+      "listed": "2019-12-20",
+      "sha256": "f2ae5d9c8c7efcab2d07ad4db783e3dc50bb45ac4e57f066b8221eb085a219a2"
+    },
+    {
+      "month": "2019-12",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031905070&fileKind=0",
+      "listed": "2020-01-24",
+      "sha256": "d39f88d7a34392369e69d39d0b61bbc9fb0d10e5a7d819e26cf22e20760fc7a5"
+    },
+    {
+      "month": "2020-01",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031912390&fileKind=0",
+      "listed": "2020-02-21",
+      "sha256": "0675f32b7149de986189b142e0d46f7b3e191bd804e944264e512dd23bac97da"
+    },
+    {
+      "month": "2020-02",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031921197&fileKind=0",
+      "listed": "2020-03-19",
+      "sha256": "d9f119989a9ba0aab34eba7e22a79c2e35f993823d251fef7d3862c09669bc86"
+    },
+    {
+      "month": "2020-03",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031936949&fileKind=0",
+      "listed": "2020-04-24",
+      "sha256": "83216cf2594b817b0c3a72efe8b5a96c23f8cd9a06c293f2240ba2f463bd9f48"
+    },
+    {
+      "month": "2020-04",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031948093&fileKind=0",
+      "listed": "2020-05-22",
+      "sha256": "2c34759c6d21bad26e7ad271223b348a7a81df02a4872f8c5ba9196862cc82c1"
+    },
+    {
+      "month": "2020-05",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031956633&fileKind=0",
+      "listed": "2020-06-19",
+      "sha256": "a3dea8753ce1c90ca910002e26e192f60857e20c69400fea305483f9a8696c3b"
+    },
+    {
+      "month": "2020-06",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031964910&fileKind=0",
+      "listed": "2020-07-21",
+      "sha256": "ee704a974323d21e19cec1d3321597ac2e2f02257c1a275a2e30855183909ef0"
+    },
+    {
+      "month": "2020-07",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031973350&fileKind=0",
+      "listed": "2020-08-21",
+      "sha256": "59209a853d5b514f1160fd8b7299296b1bf194c1d6c40512083c93723be2e45d"
+    },
+    {
+      "month": "2020-08",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000031981386&fileKind=0",
+      "listed": "2020-09-18",
+      "sha256": "e93febc066fde327fad51f18e30ce616d031ffd29b0562c8256e3f24cd4a8796"
+    },
+    {
+      "month": "2020-09",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032012650&fileKind=0",
+      "listed": "2020-10-23",
+      "sha256": "eac6e96b14f97ded8da689918f133de1c8538b2085b27c39d443f4cb0d8ba66a"
+    },
+    {
+      "month": "2020-10",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032024750&fileKind=0",
+      "listed": "2020-11-20",
+      "sha256": "bd9cc81701f6b0981c65a753da26c986ee2aa9f507b7f72d98487d84f4906110"
+    },
+    {
+      "month": "2020-11",
+      "url": "https://www.e-stat.go.jp/stat-search/file-download?statInfId=000032034693&fileKind=0",
+      "listed": "2020-12-18",
+      "sha256": "2ec6844587099a171862ca4f9d8b329e64b8f6faafc8331f135ec86522085057"
+    }
+  ],
+  "read_with": "pipeline/seed/read_xls_months.py",
+  "read_at": "2026-12-30T05:01:39Z",
+  "checked_against": "Table 2 of the same survey (主要品目の東京都区部小売価格), issues of 2019-12 and 2020-12: 23 of 23 months agree"
+}
