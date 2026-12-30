@@ -15,10 +15,10 @@ export interface Author {
   approved: string;
 }
 export const AUTHOR: Author = {
-  name: { en: "", ja: "" },
-  contact: "",
-  job: { en: "", ja: "" },
-  approved: "",
+  name: { en: "Kabir Gaire", ja: "Kabir Gaire" },
+  contact: "https://github.com/kabirgaire0",
+  job: { en: "software engineering roles", ja: "ソフトウェアエンジニアの仕事" },
+  approved: "2026-12-31",
 };
 
 /** All four are there. A gap such as "[name]" is not a value. */

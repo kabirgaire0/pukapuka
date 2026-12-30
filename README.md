@@ -9,7 +9,9 @@ Things that got dearer float, things that got cheaper sink, and five tools let y
 
 **State on 2026-12-31:** the site is complete and about to go online. The workflows in `.github/` are in their first days at GitHub.
 
-**Who did what:** the author's own words follow here before the site goes online.
+**Who did what:** I am Kabir Gaire. I set the goal: a site of interactive finance graphs that costs about 500 yen a month to run, with the planning done first. I set up six AI sessions, one to hand out the work and five to do it. They wrote the code and most of the words, and checked each other's work under written rules.
+
+A finished version had passed its checks. I sent it back: I had asked for a site, and it read like a blog post. In a later draft, Tokyo and the US raced to fill a basket. I asked what that was for, because it seemed to look down on Japan, and it went. I also asked for the switch between Japanese and English.
 
 ## How a figure gets from an office to the page
 

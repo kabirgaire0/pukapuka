@@ -24,7 +24,7 @@ const READ = "read by a session on 2026-12-31";
  *   Terms of the data service: read by the site's owner on 2027-01-03.
  *   Terms of the data service: unread; the site's owner accepted on 2027-01-03 to go out without that.
  */
-const US_TERMS = "Terms of the data service: unread.";
+const US_TERMS = "Terms of the data service: unread; the site's owner accepted on 2026-12-31 to go out without that.";
 
 /** What the rows of the US average prices have in common. */
 const US_PRICES = {
