@@ -11,7 +11,8 @@
 //                    another copy was ruled out by the project. The output says so on every run; a person compares them.
 //   Bank rates       NONE that we know of. The household survey is entered by a person, once a year.
 // At most five requests go to one provider. Tokyo's things stand in four workbooks, so the seed chooses which to open.
-// A provider that refuses is "not compared" and is not asked again. `node scripts/second-look.ts [seed]`: the seed
+// A provider that refuses is "not compared" and is not asked again. An answer that our own reader cannot read is a fault: the
+// other figures are still compared, then the run stops. `node scripts/second-look.ts [seed]`: the seed
 // decides which months are drawn; without one it is today's date, so each week looks at others.
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -88,6 +89,8 @@ export function draw(stored: Stored, seed: string): Figure[] {
 // --- asking ---------------------------------------------------------------------------
 
 export interface Tools { fetch: typeof fetch; wait: (ms: number) => Promise<unknown>; readBook: (bytes: Uint8Array) => Sheet[] }
+/** Why a figure is not compared through no fault of ours. Every other error is a fault of our reader, and stops the run. */
+class NotThere extends Error {}
 const TOOLS: Tools = {
   fetch, wait: (ms) => new Promise((done) => setTimeout(done, ms)),
   readBook: (bytes) => readWorkbook(bytes, { maxEntryBytes: 20_000_000, maxEntries: 50 }),
@@ -102,7 +105,7 @@ function asker({ fetch, wait }: Tools) {
   let first = true;
   return async (url: string): Promise<Uint8Array> => {
     const { host } = new URL(url), provider = providerOf(host), times = asked.get(provider) ?? 0;
-    if (refused.has(host)) throw new Error(refused.get(host));
+    if (refused.has(host)) throw new NotThere(refused.get(host));
     if (times >= MOST_REQUESTS) throw new Error(`${provider} was asked ${times} times already`);
     asked.set(provider, times + 1);
     if (!first) await wait(PAUSE_MS);
@@ -116,11 +119,13 @@ function asker({ fetch, wait }: Tools) {
       return Buffer.concat(pieces);
     } catch (error) {
       refused.set(host, `${host} gave no answer: ${error instanceof Error ? error.message : String(error)}`);
-      throw new Error(refused.get(host), { cause: error });
+      throw new NotThere(refused.get(host), { cause: error });
     }
   };
 }
 type Ask = ReturnType<typeof asker>;
+/** What was made, or the error it ended in, for whoever needs it: one bad answer does not take the others along. */
+const kept = async <T>(make: () => Promise<T>): Promise<() => T> => { try { const made = await make(); return () => made; } catch (error) { return () => { throw error; }; } };
 const json = async (ask: Ask, url: string): Promise<unknown> => JSON.parse(new TextDecoder().decode(await ask(url)));
 const listIn = (value: unknown, ...path: string[]): unknown[] => { let at = value; for (const key of path) at = isMap(at) ? at[key] : undefined; if (!Array.isArray(at)) throw new Error(`the answer holds no ${path.join(".")}`); return at; };
 
@@ -139,7 +144,9 @@ export function findTable2(listing: string, code: string, book?: Book): string {
   return books[0].id;
 }
 
-/** Tokyo's price: items stand side by side, months one under the other. */
+/** Tokyo's price: items stand side by side, months one under the other. Fresh food also has rows for parts of a month, named
+    under 旬別 (上旬, 中旬, 下旬: its first, second and last ten days); in the row of the whole month that cell is empty. The newest
+    month of an issue has only parts, and a part is never taken for the month. */
 export function readTable2(sheets: Sheet[], code: string, month: Month): number {
   const amount = plain(Object.values(TOKYO).find((item) => item.code === code)?.amount);
   const one = <T>(what: string, found: T[]): T => { if (found.length !== 1) throw new Error(`table 2, item ${code}: ${what} stands there ${found.length} times`); return found[0]!; };
@@ -147,8 +154,13 @@ export function readTable2(sheets: Sheet[], code: string, month: Month): number 
   const headed = (label: string) => one(label, rows.filter((cells) => [...cells.values()].some((value) => plain(value) === label)));
   const columnOf = (cells: Map<string, string | number>, label: string) => one(label, [...cells].filter(([, value]) => plain(value) === label))[0];
   const column = columnOf(headed("銘柄符号"), code), money = headed("表章単位"), months = columnOf(money, plain("時間軸（月）"));
+  const fresh = Object.values(TOKYO).some((item) => item.code === code && item.book === "fresh"), parts = fresh || [...money.values()].some((value) => plain(value) === "旬別") ? columnOf(money, "旬別") : undefined;
   if (plain(headed("単位").get(column)) !== amount || plain(money.get(column)) !== "円") throw new Error(`table 2, item ${code}: another amount or money than we know`);
-  const price = one(month, rows.filter((cells) => plain(cells.get(months)) === `${month.slice(0, 4)}年${Number(month.slice(5))}月`)).get(column);
+  const ofMonth = rows.filter((cells) => plain(cells.get(months)) === `${month.slice(0, 4)}年${Number(month.slice(5))}月`), partOf = (cells: Map<string, string | number>) => (parts ? plain(cells.get(parts)) : "");
+  const whole = ofMonth.filter((cells) => partOf(cells) === "");
+  const isNewest = !rows.some((cells) => { const [, year, number] = /^(\d{4})年(\d{1,2})月$/.exec(plain(cells.get(months))) ?? []; return year && number ? `${year}-${number.padStart(2, "0")}` > month : false; });
+  if (whole.length === 0 && ofMonth.length > 0 && isNewest) throw new NotThere(`table 2, item ${code}, ${month}: the month's own figure is not out, only ${ofMonth.map(partOf).join(", ")}`);
+  const price = one(month, whole).get(column);
   if (typeof price !== "number") throw new Error(`table 2, item ${code}, ${month}: no price`);
   return price;
 }
@@ -159,10 +171,13 @@ type Look = (figure: Figure) => number | undefined;
 /** For each route, what it is called and how all its figures are read. */
 function routes(ask: Ask, tools: Tools, issues: Record<"newest table 2" | "older table 2", Month>): Record<Route, { name: string; open: (figures: Figure[]) => Promise<Look> }> {
   const table2 = (issue: Month) => ({ name: `table 2 of ${issue}`, open: async (figures: Figure[]): Promise<Look> => {
-    const listing = new TextDecoder().decode(await ask(listingUrl(issue))), books = new Map<string, Sheet[]>();
+    const listing = new TextDecoder().decode(await ask(listingUrl(issue))), books = new Map<string, () => Sheet[]>();
     const bookOf = ({ id }: Figure) => findTable2(listing, TOKYO[id]!.code, TOKYO[id]!.book);
-    for (const id of new Set(figures.map(bookOf))) books.set(id, tools.readBook(await ask(`https://www.e-stat.go.jp/stat-search/file-download?statInfId=${id}&fileKind=0`)));
-    return (figure) => readTable2(books.get(bookOf(figure))!, TOKYO[figure.id]!.code, figure.month);
+    for (const figure of figures) {
+      let book: string; try { book = bookOf(figure); } catch { continue; } // said when the figure is looked at
+      if (!books.has(book)) books.set(book, await kept(async () => tools.readBook(await ask(`https://www.e-stat.go.jp/stat-search/file-download?statInfId=${book}&fileKind=0`))));
+    }
+    return (figure) => readTable2(books.get(bookOf(figure))!(), TOKYO[figure.id]!.code, figure.month);
   } });
   return {
     "newest table 2": table2(issues["newest table 2"]), "older table 2": table2(issues["older table 2"]),
@@ -170,17 +185,20 @@ function routes(ask: Ask, tools: Tools, issues: Record<"newest table 2" | "older
       const rows = listIn(await json(ask, `https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=JP&IndicatorCode=${CPI_AT_DASHBOARD}&Cycle=1&RegionalRank=2&IsSeasonalAdjustment=1&TimeFrom=20190100&TimeTo=20991200`), "GET_STATS", "STATISTICAL_DATA", "DATA_INF", "DATA_OBJ");
       return ({ month }) => {
         const found = rows.flatMap((row) => { const value = isMap(row) ? row.VALUE : null; return isMap(value) && value["@indicator"] === CPI_AT_DASHBOARD && value["@time"] === `${month.replace("-", "")}00` && value["@regionCode"] === "00000" && value["@isSeasonal"] === "1" ? [value.$] : []; });
-        return found.length === 1 && typeof found[0] === "string" && /^\d+(\.\d+)?$/.test(found[0]) ? Number(found[0]) : undefined;
+        if (found.length === 0) return undefined;
+        if (found.length > 1 || typeof found[0] !== "string" || !/^\d+(\.\d+)?$/.test(found[0])) throw new Error(`the Dashboard's answer for ${month} is not one number`);
+        return Number(found[0]);
       };
     } },
     "daily rates": { name: "the average of the bank's daily rates", open: async (figures) => {
-      const means = new Map<Month, number>();
-      for (const { month } of figures) {
+      const means = new Map<Month, () => number | undefined>();
+      for (const { month } of figures) means.set(month, await kept(async () => {
         const at = month.replace("-", ""), [series] = listIn(await json(ask, `https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM08&code=FXERD04&startDate=${at}&endDate=${at}`), "RESULTSET");
-        const days = isMap(series) && series.SERIES_CODE === "FXERD04" ? listIn(series, "VALUES", "VALUES").filter((day) => typeof day === "number") : [];
-        if (days.length > 0) means.set(month, days.reduce((sum, day) => sum + day, 0) / days.length);
-      }
-      return ({ month }) => means.get(month);
+        if (!isMap(series) || series.SERIES_CODE !== "FXERD04") throw new Error(`the bank's answer for ${month} holds another series`);
+        const days = listIn(series, "VALUES", "VALUES").filter((day) => typeof day === "number");
+        return days.length > 0 ? days.reduce((sum, day) => sum + day, 0) / days.length : undefined;
+      }));
+      return ({ month }) => means.get(month)!();
     } },
   };
 }
@@ -189,30 +207,29 @@ const isSame = (id: string, ours: number, theirs: number): boolean => Math.abs(o
 
 /** Fewer figures than this, and the look was none: the run stops. */
 export const FEWEST = 8;
-/** What stops the run. A figure that could not be compared does not, unless hardly any could. */
-export const stops = ({ agree, differ }: { agree: string[]; differ: string[] }, { wrong }: { wrong: string[] }): string[] =>
-  [...differ, ...wrong, ...(agree.length + differ.length < FEWEST ? [`fewer than ${FEWEST} figures could be compared`] : [])];
+/** What stops the run. A figure that could not be compared does not, unless our own reader failed or hardly any could. */
+export const stops = ({ agree, differ, faults }: { agree: string[]; differ: string[]; faults: string[] }, { wrong }: { wrong: string[] }): string[] =>
+  [...differ, ...faults, ...wrong, ...(agree.length + differ.length < FEWEST ? [`fewer than ${FEWEST} figures could be compared`] : [])];
 
-export async function lookAgain(stored: Stored, seed: string, tools: Tools = TOOLS): Promise<{ agree: string[]; differ: string[]; not: string[] }> {
-  const agree: string[] = [], differ: string[] = [], not: string[] = [], figures = draw(stored, seed), newest = newestOf(stored[EGGS]!), books = opened(picker(seed));
+export async function lookAgain(stored: Stored, seed: string, tools: Tools = TOOLS): Promise<{ agree: string[]; differ: string[]; not: string[]; faults: string[] }> {
+  const agree: string[] = [], differ: string[] = [], not: string[] = [], faults: string[] = [], figures = draw(stored, seed), newest = newestOf(stored[EGGS]!), books = opened(picker(seed));
   const all = routes(asker(tools), tools, { "newest table 2": newest, "older table 2": olderIssue(newest, picker(seed)) });
   for (const [route, { name, open }] of Object.entries(all)) {
     const mine = figures.filter((figure) => figure.route === route); if (mine.length === 0) continue;
-    const why = (error: unknown) => (error instanceof Error ? error.message : String(error));
-    let look: Look;
-    try { look = await open(mine); } catch (error) { not.push(...mine.map(({ id, month }) => `${id} ${month}: ${why(error)}`)); continue; }
+    const leftOut = ({ id, month }: Figure, error: unknown) => { const why = error instanceof Error ? error.message : String(error); if (error instanceof NotThere) not.push(`${id} ${month}: ${why}`); else faults.push(`${id} ${month}: our own reader failed: ${why}`); };
+    const look = await kept(() => open(mine));
     for (const figure of mine) {
       const at = `${figure.id} ${figure.month}`;
       try {
-        const theirs = look(figure);
+        const theirs = look()(figure);
         if (theirs === undefined) not.push(`${at}: ${name} holds no figure`);
         else (isSame(figure.id, figure.value, theirs) ? agree : differ).push(`${at}: we have ${figure.value}, ${name} has ${Number(theirs.toFixed(4))}`);
-      } catch (error) { not.push(`${at}: ${why(error)}`); }
+      } catch (error) { leftOut(figure, error); }
     }
   }
   for (const [id, { book }] of Object.entries(TOKYO)) if (!books.includes(book)) not.push(`${id} ${newest}: left for another seed`);
   not.push(...Object.keys(stored).filter((id) => !COMPARED.has(id)).sort().map((id) => `${id} ${newestOf(stored[id]!)}: no second route`));
-  return { agree, differ, not };
+  return { agree, differ, not, faults };
 }
 
 // --- sums -----------------------------------------------------------------------------
@@ -247,9 +264,9 @@ const GROUPS_MAY_DIFFER = 0.1;
 
 if (import.meta.main) {
   const seed = process.argv[2] ?? new Date().toISOString().slice(0, 10), stored = readStored();
-  const look = await lookAgain(stored, seed), sums = sumsAgain(stored, readShown()), { agree, differ, not } = look, { right, wrong } = sums;
+  const look = await lookAgain(stored, seed), sums = sumsAgain(stored, readShown()), { agree, differ, not, faults } = look, { right, wrong } = sums;
   for (const line of [...agree, ...right]) console.log(`second-look: agrees: ${line}`);
   for (const line of not) console.log(`second-look: NOT COMPARED: ${line}`);
-  console.log(`second-look: seed ${seed}: ${agree.length + differ.length} figures compared, US and bank rates: none; ${not.length} not compared; ${right.length + wrong.length} sums worked out again`);
+  console.log(`second-look: seed ${seed}: ${agree.length + differ.length} figures compared, US and bank rates: none; ${not.length} not compared; ${faults.length} not read, by our own fault; ${right.length + wrong.length} sums worked out again`);
   report("second-look", stops(look, sums), agree.length + right.length, "figures and sums");
 }
