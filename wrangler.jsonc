@@ -1,6 +1,6 @@
-// How Cloudflare publishes the site. It is connected to this repository: for every commit on main it runs
-// `npm run build:live`, which has all the checks before and after the build, and then `npm run deploy:live`.
-// The site's address is a build variable there, SITE_ADDRESS; without it build:live stops (src/lib/site.ts says why).
+// How Cloudflare publishes the site. It is connected to this repository: every commit on main is built and put online.
+// There `npm run build` is `npm run build:live`: all the checks before and after the build, and the site's own address.
+// If one of them fails, the site stays as it was.
 {
   "name": "pukapuka",
   "compatibility_date": "2026-12-31",

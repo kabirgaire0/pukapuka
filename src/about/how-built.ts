@@ -13,20 +13,21 @@ export interface Block {
   /** What a decision costs. */
   cost?: string;
   href?: string;
-  /** What has to happen first: the author decides and writes it, or the site is public. `show` is its switch. */
-  waits?: "author" | "launch";
+  /** What has to happen first: the author decides and writes it. `show` is its switch. */
+  waits?: "author";
   show?: boolean;
 }
-/** Two lines under the title: what the site is, and what it is made with. GitHub Actions is written and has never run there:
- *  "prepared", no more, until it has. Tests: 1,044 on 2026-12-30 (unit, site, dist, browser), said as a round figure. */
+const CODE = "https://github.com/kabirgaire0/pukapuka";
+/** Two lines under the title: what the site is, and what it is made with. The update has run
+ *  at GitHub since 2026-12-31. Tests: 1,044 on 2026-12-30 (unit, site, dist, browser), said as a round figure. */
 export const LEAD: Record<Lang, [string, string]> = {
   en: [
     `A site about everyday prices in Japan, from official statistics, with ${["no", "one", "two", "three", "four", "five", "six"][TOOLS.length]} tools for working out your own numbers.`,
-    "Built with TypeScript and Astro as static pages, with no server and no framework in the browser. More than 1,000 automatic tests. A scheduled update through GitHub Actions is prepared.",
+    "Built with TypeScript and Astro as static pages, with no server and no framework in the browser. More than 1,000 automatic tests. Twice a day, GitHub Actions looks for new figures.",
   ],
   ja: [
     `公的な統計をもとに、日本の身近な値段を見せるサイトです。自分の数字で試せる試算が${"〇一二三四五六"[TOOLS.length]}つあります。`,
-    "TypeScriptとAstroでつくった静的サイトです。サーバーはなく、ブラウザ側のフレームワークも使っていません。自動テストは1,000件以上。GitHub Actionsによる定期更新は準備済みです。",
+    "TypeScriptとAstroでつくった静的サイトです。サーバーはなく、ブラウザ側のフレームワークも使っていません。自動テストは1,000件以上。新しい数字がないか、GitHub Actionsが1日に2回確かめます。",
   ],
 };
 export interface Part { id: "author" | "numbers" | "mistakes" | "path" | "decisions" | "who"; heading: string; intro?: string; blocks: Block[] }
@@ -54,7 +55,7 @@ export const howBuilt = (on: boolean): Record<Lang, Part[]> => {
   const mine = (texts: string[]): Block[] => texts.map((text) => ({ text, waits: "author", show: on }));
   return {
   en: [
-    { id: "author", heading: "", blocks: [...mine([ABOUT_AUTHOR.en.line]), { text: "", waits: "launch", show: false }] }, // who, and how to reach them; links to the code and the run history
+    { id: "author", heading: "", blocks: [...mine([ABOUT_AUTHOR.en.line]), { text: "The code, the tests and the record of every update are on GitHub.", href: CODE }] },
     { id: "mistakes", heading: "What the site was saying without meaning to", intro: "The sums were right each time. What was wrong was what a reader would take away.", blocks: [
       { lead: "First: a contest between countries", text: `An early version worked out how many minutes of average pay an everyday thing costs in Japan and in the US. One draft made a race of it: two people start work at nine, and one basket fills faster. Each figure was checked. Then ${on ? "the author looked" : "somebody looked"} at it and asked what it was for, because it seemed to look down on Japan. Nobody had decided to say that. The choice of what to measure had said it. Pay and the race went, and Japan’s prices now stand on their own.` },
       { lead: "Then: “invest”", text: `The next version had tools. One showed ¥100 in the bank as ¥73 after twenty years, in today’s money. Beside it, monthly saving grew 1.48 times, in the money of a later year. In today’s money it was 1.14 times. And the lowest return one saw was above zero. Side by side the two said: your money melts, so invest. ${on ? "A separate AI session, which looked at the finished pages cold, found this." : "A review that looked at the finished pages cold, apart from the building, found this."} Now both count in today’s money, the range starts with a loss, and the page says that one can end below what one paid in.` },
@@ -82,7 +83,7 @@ export const howBuilt = (on: boolean): Record<Lang, Part[]> => {
     { id: "who", heading: "Who did what", blocks: mine(ABOUT_AUTHOR.en.who) }, // how it was written; how the work was divided and reviewed; what the author decided or overruled
   ],
   ja: [
-    { id: "author", heading: "", blocks: [...mine([ABOUT_AUTHOR.ja.line]), { text: "", waits: "launch", show: false }] },
+    { id: "author", heading: "", blocks: [...mine([ABOUT_AUTHOR.ja.line]), { text: "プログラムもテストも、更新の記録も、GitHubで公開しています。", href: CODE }] },
     { id: "mistakes", heading: "言うつもりのなかったこと", intro: "どの場合も、計算は合っていました。間違っていたのは、読んだ人に伝わる内容でした。", blocks: [
       { lead: "はじめは、国どうしの競争", text: `初期の版では、身近なものを買うのに平均的な給与で何分働くかを、日本とアメリカで計算していました。試作の一つは、それを競争にしました。二人が9時に働きはじめ、片方の買い物かごが先にいっぱいになります。数字は一つずつ確かめてありました。${on ? "ところが作者が見て、" : "ところが見た人から、"}「何のためのサイトなのか、日本を見下しているようだ」${on ? "と言いました。" : "と言われました。"}そう言おうと決めた人はいません。何を測るかという選択が、そう語っていました。給与と競争はなくし、今は日本の値段だけで成り立つサイトになっています。` },
       { lead: "次は「投資しなさい」", text: `その次の版には試算がありました。銀行の100円は、20年後に今の73円分。その隣で、毎月の積立は1.48倍に増えていました。こちらは将来の金額のままで、今の価値に直すと1.14倍です。しかも、表示していた利回りは低いほうでもプラスでした。並べて見ると、「お金は減っていく、だから投資を」と読めます。気づいたのは、${on ? "制作とは別のAIセッションで、できあがった画面だけを読んで確かめたときでした。" : "制作とは切り離し、できあがった画面だけを初めて見るつもりで読んだ確認のときでした。"}今はどちらも今のお金の価値で計算し、利回りの幅はマイナスから始まり、元本割れもあると画面に書いています。` },

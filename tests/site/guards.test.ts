@@ -545,3 +545,13 @@ test("the scan reads the built site too, when it is named: the host gets that fo
   assert.equal(scan().status, 0); assert.equal(scan("dist").status, 1); assert.match(scan("dist").stderr, /index\.html:1: .*email/);
   assert.match(good.slice(good.indexOf("run: npm run build")), /run: node scripts\/scan-tree\.ts dist/);
 });
+test("the site's public address may stand in README.md and package.json, no other address there, and it nowhere else", () => {
+  const address = (part: string) => ["https://pukapuka", part, "workers.dev"].join("."), own = /https:\/\/pukapuka\.([a-z0-9-]+)\.workers\.dev/.exec(pkg.scripts["build:live"]!)![1]!;
+  for (const path of ["README.md", "package.json"]) { assert.deepEqual(scanTree(tree({ [path]: `"${address(own)}/en/"` })), []); assert.equal(scanTree(tree({ [path]: `"${address("somebody")}/en/"` })).length, 1); }
+  assert.equal(scanTree(tree({ "src/a.ts": address(own) })).length, 1);
+});
+test("Cloudflare's build of main is the checked one, whichever command it is given", () => {
+  assert.match(pkg.scripts.build!, /^if \[ "\$WORKERS_CI" = 1 \] && \[ "\$WORKERS_CI_BRANCH" = main \]; then npm run build:live; else npm run build:pages; fi$/);
+  for (const step of ["check-release.ts", "npm run check", "npm run build:pages", "scan-tree.ts dist", "check-links.ts dist", "npm run test:dist"]) assert.ok(pkg.scripts["build:live"]!.includes(step), step);
+  assert.doesNotMatch(pkg.scripts["build:live"]!, /;|\|\|/, "a failed check ends it");
+});

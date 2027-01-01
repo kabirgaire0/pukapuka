@@ -7,7 +7,9 @@ Things that got dearer float, things that got cheaper sink, and five tools let y
 
 *The first page with the figures of November 2026.*
 
-**State on 2026-12-31:** the site is complete and about to go online. The workflows in `.github/` are in their first days at GitHub.
+**Open the site: [pukapuka.kabir-gaire123.workers.dev](https://pukapuka.kabir-gaire123.workers.dev/en/)** · [日本語](https://pukapuka.kabir-gaire123.workers.dev/ja/)
+
+**State on 2027-01-02:** online. GitHub looks for new figures twice a day, and Cloudflare publishes every change on `main` after the checks have passed.
 
 **Who did what:** I am Kabir Gaire. I set the goal: a site of interactive finance graphs that costs about 500 yen a month to run, with the planning done first. I set up six AI sessions, one to hand out the work and five to do it. They wrote the code and most of the words, and checked each other's work under written rules.
 
@@ -45,10 +47,10 @@ If the US office gives no answer, its stored figures stay and the rest goes on. 
 
 ## Tests
 
-More than 1,200 automatic tests, all passing on 2026-12-31:
+More than 1,200 automatic tests, all passing on 2027-01-02:
 
-- about 740 on the pipeline, the data and the sums, with real files of the offices ([fixtures](fixtures)) and with answers made up to be wrong;
-- about 170 on the site's code, the workflows and the guards, and some 20 on the built pages;
+- about 750 on the pipeline, the data and the sums, with real files of the offices ([fixtures](fixtures)) and with answers made up to be wrong;
+- about 180 on the site's code, the workflows and the guards, and some 20 on the built pages;
 - about 330 in a real Chrome: phone and desktop, keyboard, no script, less motion.
 
 Separate checks look for private data, for changed packages, and for unsafe settings in the workflows. For 17 of the 21 things, Tokyo's prices of the last twelve months (204 figures) were compared between two tables of the same survey: none differed. That finds mistakes in our reading, not in the survey.
@@ -76,4 +78,4 @@ The figures are in the repository, so nothing above asks an office. `npm run pip
 
 ## 日本語の要約
 
-ぷかぷかは、日本の身近な値段の動きを公的な統計から見せるサイトです。値上がりしたものは浮かび、値下がりしたものは沈みます。自分の数字で試せる試算も五つあります。数字はすべて自動で確認し、一つでもおかしければ更新を止めて人が見ます。サーバーもグラフのライブラリーも使わない静的サイトで、自動テストは1,200件以上。2026年12月31日の時点では、サイトの公開を準備しています。
+ぷかぷかは、日本の身近な値段の動きを公的な統計から見せるサイトです。値上がりしたものは浮かび、値下がりしたものは沈みます。自分の数字で試せる試算も五つあります。数字はすべて自動で確認し、一つでもおかしければ更新を止めて人が見ます。サーバーもグラフのライブラリーも使わない静的サイトで、自動テストは1,200件以上。サイトは[こちら](https://pukapuka.kabir-gaire123.workers.dev/ja/)で公開中です（2027年1月2日現在）。

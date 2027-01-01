@@ -97,8 +97,10 @@ function isKnown(path: string, bytes: Buffer): boolean {
 }
 
 const BOT = ["41898282+github-actions[bot]", "users.noreply.github.com"].join("@");
+const PUBLIC_ADDRESS = ["https://pukapuka.kabir-gaire123", "workers.dev"].join(".");
 /** The line without what may stand there: each exception is as narrow as its reason. */
 function withoutAllowed(path: string, line: string): string {
+  if (path === "README.md" || path === "package.json") return line.replaceAll(PUBLIC_ADDRESS, "").replaceAll(PUBLIC_ADDRESS.slice(8), ""); // the owner made it public on 2027-01-02
   const own = process.env.SITE_ADDRESS; // set only while the final site is read: its pages name their own address, and no other
   if (own && /^(?:(?:en|ja)\/.*)?index\.html$/.test(path)) return line.replaceAll(own, "");
   if (/^\.github\/workflows\/(?:daily|watch|weekly)\.yml$/.test(path)) return line.replace(/^(\s*(?:- )?uses: [\w/-]+)@[0-9a-f]{40}(?=\s|$)/, "$1").replace(BOT, "");

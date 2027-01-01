@@ -1,6 +1,5 @@
-/** The site's full address, such as "https://example.com": what search engines and shared links need. It stands in no
-    file, because it holds a part of the account's name: it is a setting at GitHub, which scripts/deploy-gate.ts hands to
-    the build. Without it the tags that need an address are left out, search engines are asked to stay away, and
+/** The site's full address, such as "https://example.com": what search engines and shared links need. Only
+    build:live in package.json sets it, for the build that goes online. Without it the tags that need an address are left out, search engines are asked to stay away, and
     scripts/check-release.ts lets nothing out. */
 export const SITE_ADDRESS = process.env.SITE_ADDRESS ?? "";
 

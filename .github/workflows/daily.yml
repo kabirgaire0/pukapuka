@@ -1,5 +1,6 @@
 # Twice a day: fetch the figures, commit them if one changed, then check and build the site.
-# Then send it out, if DEPLOY_TO at GitHub says so; without that setting nothing leaves (scripts/deploy-gate.ts).
+# The site goes online another way: Cloudflare builds every commit on main itself (wrangler.jsonc). The jobs deploy and
+# live are the spare way, switched off while DEPLOY_TO is not set at GitHub (scripts/deploy-gate.ts).
 # scripts/check-workflows.ts says what this file may do.
 name: daily
 on:
