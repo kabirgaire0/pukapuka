@@ -85,6 +85,9 @@ export const ABOUT: Record<Lang, { title: string; description: string; three: [s
   },
 };
 
+/** The bank's own sentence for its credit in Japanese, word for word from its notice, read on 2027-01-02:
+    https://www.stat-search.boj.or.jp/info/api_notice.pdf. The registry holds the English one. */
+export const BOJ_JA = "このサービスは、日本銀行時系列統計データ検索サイトのAPI機能を使用しています。サービスの内容は日本銀行によって保証されたものではありません。";
 /** The offices as a Japanese reader knows them; a source that is not here keeps the name in the registry. */
 export const SOURCES_JA: Record<string, string> = {
   "Statistics Bureau of Japan, Retail Price Survey": "総務省統計局「小売物価統計調査」",

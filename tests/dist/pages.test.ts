@@ -138,3 +138,8 @@ test("the pictures for shared links: 1200 x 630, under 100 KB, and nothing in th
   }
 });
 test("nothing of the old site is left: no pay, no minutes of work, no question", () => { for (const { at, main } of pages.filter(({ path }) => !path.startsWith("about/"))) assert.doesNotMatch(main, /minutesofwork|分の労働|時給|賃金|hourlypay/i, at); });
+test("the Bank of Japan's credit stands on the page About, in the bank's own words for each language", () => {
+  const about = (lang: string) => readFileSync(`${DIST}/${lang}/about/index.html`, "utf8").replaceAll("&quot;", '"');
+  assert.ok(about("ja").includes("このサービスは、日本銀行時系列統計データ検索サイトのAPI機能を使用しています。サービスの内容は日本銀行によって保証されたものではありません。"));
+  assert.ok(about("en").includes('This service uses the API provided by the "Bank of Japan Time-Series Data Search." The Bank of Japan does not guarantee the content of the service.'));
+});

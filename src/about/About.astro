@@ -8,7 +8,7 @@ import { loaded } from "../lib/load.ts";
 import { words, type Lang } from "../lib/words.ts";
 import { readFigures } from "../tools/figures.ts";
 import { OFFICES, YEAR } from "../tools/takehome-rules.ts";
-import { ABOUT, fillIn, SOURCES_JA, TAKEHOME } from "./about.ts";
+import { ABOUT, BOJ_JA, fillIn, SOURCES_JA, TAKEHOME } from "./about.ts";
 import { readRegistry } from "./data.ts";
 import { said } from "../lib/unread.ts";
 interface Props { lang: Lang }
@@ -17,7 +17,7 @@ const facts = { things: String(Object.keys(things).length), first: monthName(mon
 const ART = [["red", ["eggs", "milk", "rice"]], ["violet", ["yen"]], ["yellow", ["piggy"]]] as const;
 const sources = [...Map.groupBy(readRegistry(), ({ source }) => source)].map(([source, rows]) => ({
   name: lang === "ja" ? SOURCES_JA[source] ?? source : source, href: rows[0]!.source_url, count: rows.length,
-  newest: monthName(rows.map(({ last_period }) => last_period).sort().at(-1)!), credits: [...new Set(rows.map(({ credit }) => credit))],
+  newest: monthName(rows.map(({ last_period }) => last_period).sort().at(-1)!), credits: [...new Set(rows.map(({ credit }) => (lang === "ja" && credit.startsWith("This service uses the API provided by the") ? BOJ_JA : credit)))],
 }));
 const foreign = (credit: string) => { const of = /[぀-ヿ一-鿿]/.test(credit) ? "ja" : "en"; return of === lang ? undefined : of; };
 ---

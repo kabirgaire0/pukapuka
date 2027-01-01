@@ -86,7 +86,7 @@ const KINDS: Kind[] = [
     fonts name only their makers, the version and the styles, and the pictures hold no text. A new or changed file is read first, too. */
 const KNOWN: Record<string, string> = {
   "fonts/archivo.woff2": "e3a28eade21a900c7155a247757f4b2834c07bb7ef07ad7efa55cebaac1e8f5e",
-  "fonts/site-ja.woff2": "d310d79fcd0d29f1bba815efd1db3be68ba88aeeaf65a66606a17c08ad0781ff",
+  "fonts/site-ja.woff2": "6198101776284417de73f7d71d8b72ce786dbeb1c9af6c8cbbba9c01779e84eb",
   "share/readme-home.png": "083bae3831db0300fbebf9e423ddc91a5f594b6b3ea8d98eb1b8691c9660f8b8", // for README.md, not for visitors
   "share-en.png": "07afefa763ea1660a04dd675ed8b021aa9ff0cf0323f1748eeb5f0677ed2ccd6",
   "share-ja.png": "b65ab9068f0b715d5302d7a38cccdbee958b354ed1d583d92d3dbe8e42d01b79",
