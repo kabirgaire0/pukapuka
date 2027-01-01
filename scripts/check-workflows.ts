@@ -12,7 +12,7 @@ const JOB_KEYS = ["needs", "if", "runs-on", "timeout-minutes", "permissions", "o
 const STEP_KEYS = ["id", "if", "uses", "with", "env", "run"];
 const TRIGGERS = ["schedule", "workflow_dispatch", "push", "pull_request"];
 /** The actions, each with the inputs it may be given. */
-const ACTIONS: Record<string, string[]> = { "actions/checkout": ["ref", "persist-credentials", "fetch-depth"], "actions/setup-node": ["node-version-file"], "actions/upload-artifact": ["name", "path", "if-no-files-found", "retention-days"], "actions/download-artifact": ["name", "path"] };
+const ACTIONS: Record<string, string[]> = { "actions/checkout": ["ref", "persist-credentials", "fetch-depth"], "actions/setup-node": ["node-version-file", "package-manager-cache"], "actions/upload-artifact": ["name", "path", "if-no-files-found", "retention-days"], "actions/download-artifact": ["name", "path"] };
 const VARIABLES = ["CHANGED", "DEPLOY_TO", "SITE_ADDRESS", "LIVE_ADDRESS"];
 const NOT_FOR_PULL_REQUESTS = "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'";
 const AFTER_THE_DATA = "always() && (needs.data.result == 'success' || needs.data.result == 'skipped')";
@@ -34,7 +34,7 @@ const WATCHERS = ["watch", "weekly"].map((group) => ({ group, "cancel-in-progres
 const BOT = ["41898282+github-actions[bot]", "users.noreply.github.com"].join("@");
 const WRITER_STEPS = [
   { uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" },
-  { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", with: { "node-version-file": ".node-version" } },
+  { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", with: { "node-version-file": ".node-version", "package-manager-cache": false } },
   { run: "npm test" },
   { id: "run", run: "node pipeline/run.ts" },
   {
@@ -67,7 +67,7 @@ const DEPLOY_JOB = {
   permissions: { contents: "read" },
   steps: [
     { uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", with: { "persist-credentials": false } },
-    { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", with: { "node-version-file": ".node-version" } },
+    { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", with: { "node-version-file": ".node-version", "package-manager-cache": false } },
     { uses: "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333", with: { name: "site", path: "dist" } },
     {
       run: "node scripts/deploy.ts dist",
@@ -86,7 +86,7 @@ const BUILD_JOB = {
   outputs: { to: "${{ steps.gate.outputs.to }}", live: "${{ steps.gate.outputs.live }}" },
   steps: [
     { uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", with: { ref: "${{ needs.data.outputs.sha || github.sha }}", "persist-credentials": false, "fetch-depth": 0 } },
-    { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", with: { "node-version-file": ".node-version" } },
+    { uses: "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce", with: { "node-version-file": ".node-version", "package-manager-cache": false } },
     { run: "node scripts/check-corrections.ts" },
     { id: "gate", env: { DEPLOY_TO: "${{ vars.DEPLOY_TO }}", SITE_ADDRESS: "${{ vars.SITE_ADDRESS }}" }, run: "node scripts/deploy-gate.ts" },
     ...["npm ci", "npm test", "npm run test:site", "npm run typecheck", "npm run check"].map((run) => ({ run })),
