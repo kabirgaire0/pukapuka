@@ -36,17 +36,17 @@ export interface Part { id: "author" | "numbers" | "mistakes" | "path" | "decisi
  *  rounded: 206 to 207 KB in 11 to 12 requests on 2026-12-30. tests/browser/ stops when a build is off by more than a fifth. */
 export const SIZES = { weight: 200, requests: 12 };
 
-/** The author's own part, by the draft in coordination/author-part-draft.md. {name}, {contact} and {job} come from author.ts. */
+/** The author's own part, by the draft in coordination/author-part-draft.md. {name} and {contact} come from author.ts. */
 const ABOUT_AUTHOR: Record<Lang, { line: string; who: string[] }> = {
   en: { line: "By {name}", who: [
     "I am {name}. I set the goal: a site of interactive finance graphs that costs about 500 yen a month to run, with the planning done first. I set up six AI sessions, one to hand out the work and five to do it. They wrote the code and most of the words, and checked each other’s work under written rules.",
     "A finished version had passed its checks. I sent it back: I had asked for a site, and it read like a blog post. In a later draft, Tokyo and the US raced to fill a basket. I asked what that was for, because it seemed to look down on Japan, and it went. I also asked for the switch between Japanese and English.",
-    "For {job}: {contact}.",
+    "Made by {name}: {contact}",
   ] },
   ja: { line: "作者：{name}", who: [
     "{name}です。目標は私が決めました。金融や物価のグラフを、触って試せるサイトにすること。運営費は月500円ほどまで。そして、まず計画に時間をかけることです。AIのセッションを六つ用意し、一つが仕事を割り振り、五つが作業をしました。プログラムと文章の大部分はAIが書き、書面の決まりに沿って互いの仕事を確かめています。",
     "確認をすべて通った版を、一度差し戻しました。頼んだのはサイトなのに、ブログ記事のようだったからです。その後の試作では、東京とアメリカが買い物かごを満たす速さを競っていました。日本を見下しているように見えたので、何のためかと尋ね、競争はなくなりました。日本語と英語の切り替えも、私が頼みました。",
-    "{job}のお話があれば、{contact}までご連絡ください。",
+    "つくった人：{name} {contact}",
   ] },
 };
 /** An empty text is still to be written, and not by a session where the author is meant. With `on`, the author's parts

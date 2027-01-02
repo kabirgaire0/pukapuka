@@ -19,8 +19,8 @@ const facts = {
 };
 const fill = (text: string) => fillIn(text, facts), title = t("How this was built", "このサイトのつくり方");
 /** The author's values stand in the reader's own font: ours is cut to the characters of our words. */
-const own: Record<string, string> = { name: AUTHOR.name[lang], contact: AUTHOR.contact, job: AUTHOR.job[lang] };
-const pieces = (text: string) => text.split(/\{(name|contact|job)\}/).map((piece, i) => (i % 2 ? { value: own[piece]! } : { text: fill(piece) }));
+const own: Record<string, string> = { name: AUTHOR.name[lang], contact: AUTHOR.contact };
+const pieces = (text: string) => text.split(/\{(name|contact)\}/).map((piece, i) => (i % 2 ? { value: own[piece]! } : { text: fill(piece) }));
 const LOOK = { author: "a-plain", mistakes: "violet", path: "a-white", decisions: "green", numbers: "yellow", who: "a-plain" };
 ---
 <Frame lang={lang} place="about" path="about/how-built/" title={title} description={t("What a site can say without meaning to, how one price travels from an official file to the chart, and what four decisions cost.", "つもりのなかったことを伝えていた話、一つの値段が統計からグラフに届くまで、そして四つの判断の代償。")}>

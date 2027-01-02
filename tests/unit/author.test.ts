@@ -9,11 +9,11 @@ import { charactersOf } from "../../share/cut-font.ts";
 import { AUTHOR, isReady, type Author } from "../../src/about/author.ts";
 import { HOW_BUILT, howBuilt, shown } from "../../src/about/how-built.ts";
 
-const full: Author = { name: { en: "A. Person", ja: "某" }, contact: "https://example.com/a", job: { en: "any work", ja: "仕事" }, approved: "2027-01-02" };
+const full: Author = { name: { en: "A. Person", ja: "某" }, contact: "https://example.com/a", approved: "2027-01-02" };
 const words = (on: boolean) => JSON.stringify([shown(howBuilt(on).en), shown(howBuilt(on).ja)]);
 test("one missing value, a gap or a wrong date keeps the part off", () => {
   assert.equal(isReady(full), true);
-  for (const bad of [{ name: { en: "", ja: "某" } }, { name: { en: "A", ja: " " } }, { name: { en: "[name]", ja: "某" } }, { contact: "" }, { contact: "[contact]" }, { job: { en: "x", ja: "" } }, { approved: "" }, { approved: "yes" }, { approved: "2027-13-01" }]) assert.equal(isReady({ ...full, ...bad }), false, JSON.stringify(bad));
+  for (const bad of [{ name: { en: "", ja: "某" } }, { name: { en: "A", ja: " " } }, { name: { en: "[name]", ja: "某" } }, { contact: "" }, { contact: "[contact]" }, { approved: "" }, { approved: "yes" }, { approved: "2027-13-01" }]) assert.equal(isReady({ ...full, ...bad }), false, JSON.stringify(bad));
 });
 test("the page follows author.ts, and the release waits for it", () => {
   assert.deepEqual(HOW_BUILT, howBuilt(isReady(AUTHOR)));
